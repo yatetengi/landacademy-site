@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>TikTok Login Callback — Land Academy Poster</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  textarea.code {
+    width: 100%;
+    box-sizing: border-box;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.95rem;
+    padding: 10px;
+    border: 1px solid #cbd2d9;
+    border-radius: 6px;
+    resize: vertical;
+    word-break: break-all;
+  }
+  button {
+    margin-top: 10px;
+    padding: 10px 18px;
+    font-size: 1rem;
+    border: 0;
+    border-radius: 6px;
+    background: #0f3d3e;
+    color: #fff;
+    cursor: pointer;
+  }
+  button:active { opacity: 0.85; }
+  .ok { color: #0f6b3f; font-weight: 600; }
+  .err { color: #a61b1b; font-weight: 600; }
+  .hint { color: #52606d; font-size: 0.92rem; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Land Academy Poster</h1>
+    <p>TikTok Login Kit callback</p>
+  </div>
+</header>
+<main>
+  <h2 id="heading">TikTok authorization response</h2>
+  <p id="status">Reading response…</p>
+
+  <div id="code-box" hidden>
+    <p class="ok">Authorization code received.</p>
+    <p>Copy this one-time code and paste it into the OpenCode session (it expires in about 10 minutes):</p>
+    <textarea id="code" class="code" readonly rows="3"></textarea>
+    <button id="copy" type="button">Copy code</button>
+    <p class="hint">State: <span id="state" class="mono"></span></p>
+    <p class="hint">Scopes: <span id="scopes" class="mono"></span></p>
+  </div>
+
+  <div id="error-box" hidden>
+    <p class="err">TikTok returned an error.</p>
+    <p><strong id="error"></strong> — <span id="error-description"></span></p>
+    <p class="hint">Full callback URL: <span id="error-url" class="mono"></span></p>
+  </div>
+
+  <p class="hint">
+    This page is the OAuth redirect endpoint for the Land Academy Poster tool. It displays
+    the TikTok response in your browser only; nothing on this page is sent anywhere else.
+  </p>
+</main>
+<footer>
+  <div class="wrap">
+    &copy; 2026 Land Academy Poster · Operated for the Ownhomeng Land Academy channel ·
+    <a href="mailto:yatetengi@email.com">yatetengi@email.com</a>
+  </div>
+</footer>
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var code = params.get("code");
+  var state = params.get("state");
+  var scopes = params.get("scopes");
+  var error = params.get("error");
+  var errorDesc = params.get("error_description");
+  var statusEl = document.getElementById("status");
+
+  if (code) {
+    document.getElementById("heading").textContent = "TikTok login complete";
+    statusEl.innerHTML = '<span class="ok">Success.</span> TikTok redirected here with an authorization code.';
+    document.getElementById("code").value = code;
+    document.getElementById("state").textContent = state || "(none)";
+    document.getElementById("scopes").textContent = scopes || "(not returned)";
+    document.getElementById("code-box").hidden = false;
+    document.getElementById("copy").addEventListener("click", function () {
+      var ta = document.getElementById("code");
+      ta.select();
+      var done = function () {
+        document.getElementById("copy").textContent = "Copied";
+        setTimeout(function () { document.getElementById("copy").textContent = "Copy code"; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ta.value).then(done, function () { document.execCommand("copy"); done(); });
+      } else {
+        document.execCommand("copy");
+        done();
+      }
+    });
+  } else if (error) {
+    document.getElementById("heading").textContent = "TikTok login failed";
+    statusEl.textContent = "TikTok did not grant authorization.";
+    document.getElementById("error").textContent = error;
+    document.getElementById("error-description").textContent = errorDesc || "(no description)";
+    document.getElementById("error-url").textContent = window.location.href;
+    document.getElementById("error-box").hidden = false;
+  } else {
+    statusEl.textContent = "No authorization response in the URL. This is the callback endpoint for the Land Academy Poster TikTok app.";
+  }
+})();
+</script>
+</body>
+</html>
